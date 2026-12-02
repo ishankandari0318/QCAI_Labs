@@ -1,4 +1,4 @@
-1. Create quantum circuits for \(|0\rangle\) and \(|1\rangle\) states and apply the Hadamard gate to demonstrate superposition.
+1. Create quantum circuits for |0> and |1> states and apply the Hadamard gate to demonstrate superposition.
 2. Implement and analyze fundamental quantum gates using Python.
 3. Create an entangled two-qubit Bell state using quantum circuits.
 4. Implement the Deutsch-Jozsa algorithm to determine whether a Boolean function is constant or balanced.
