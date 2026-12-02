@@ -1,0 +1,41 @@
+import numpy as np
+
+# Define identity and Hadamard gates
+I = np.eye(2)
+
+H = (1 / np.sqrt(2)) * np.array([
+    [1, 1],
+    [1, -1]
+])
+
+# Define CNOT gate
+CNOT = np.array([
+    [1, 0, 0, 0],
+    [0, 1, 0, 0],
+    [0, 0, 0, 1],
+    [0, 0, 1, 0]
+])
+
+# Initialize two-qubit state |00>
+state = np.array([1, 0, 0, 0])
+
+# Apply Hadamard to first qubit
+H_first = np.kron(H, I)
+
+state = H_first @ state
+
+# Apply CNOT gate
+state = CNOT @ state
+
+print("Bell State:")
+print(state)
+
+# Calculate probabilities
+probabilities = abs(state)**2
+
+basis = ["|00>", "|01>", "|10>", "|11>"]
+
+print("\nProbabilities:")
+
+for i in range(4):
+    print(basis[i], "=", probabilities[i])

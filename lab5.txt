@@ -1,0 +1,120 @@
+%pip install qiskit qiskit-aer matplotlib
+
+from qiskit import QuantumCircuit, transpile
+from qiskit.visualization import plot_histogram
+from qiskit_aer import AerSimulator
+import numpy as np
+import matplotlib.pyplot as plt
+
+
+# Quantum Fourier Transform
+def qft(circuit, n):
+
+    for i in range(n):
+
+        circuit.h(i)
+
+        for j in range(i + 1, n):
+            circuit.cp(
+                np.pi / (2 ** (j - i)),
+                j,
+                i
+            )
+
+    return circuit
+
+
+# Inverse Quantum Fourier Transform
+def iqft(circuit, n):
+
+    for i in reversed(range(n)):
+
+        for j in reversed(range(i + 1, n)):
+            circuit.cp(
+                -np.pi / (2 ** (j - i)),
+                j,
+                i
+            )
+
+        circuit.h(i)
+
+    return circuit
+
+
+# QFT circuit
+n_qft = 3
+
+qc_qft = QuantumCircuit(n_qft, n_qft)
+
+# Prepare initial state
+qc_qft.x(0)
+
+# Apply QFT
+qc_qft = qft(qc_qft, n_qft)
+
+# Measurement
+qc_qft.measure(range(n_qft), range(n_qft))
+
+print("QFT Circuit:")
+print(qc_qft)
+
+# Simulate QFT
+simulator = AerSimulator()
+
+compiled_circuit = transpile(qc_qft, simulator)
+
+job = simulator.run(
+    compiled_circuit,
+    shots=1024
+)
+
+result = job.result()
+
+counts = result.get_counts()
+
+print("\nMeasurement Counts after QFT:")
+print(counts)
+
+plot_histogram(counts)
+plt.show()
+
+
+# QFT followed by inverse QFT
+n_iqft = 3
+
+qc_iqft = QuantumCircuit(n_iqft, n_iqft)
+
+# Prepare same initial state
+qc_iqft.x(0)
+
+# Apply QFT
+qc_iqft = qft(qc_iqft, n_iqft)
+
+# Apply inverse QFT
+qc_iqft = iqft(qc_iqft, n_iqft)
+
+# Measurement
+qc_iqft.measure(range(n_iqft), range(n_iqft))
+
+print("\nIQFT Circuit (QFT + IQFT):")
+print(qc_iqft)
+
+# Simulate
+simulator = AerSimulator()
+
+compiled_circuit = transpile(qc_iqft, simulator)
+
+job = simulator.run(
+    compiled_circuit,
+    shots=1024
+)
+
+result = job.result()
+
+counts = result.get_counts()
+
+print("\nMeasurement Counts after QFT + IQFT:")
+print(counts)
+
+plot_histogram(counts)
+plt.show()

@@ -1,0 +1,69 @@
+import numpy as np
+
+# Define quantum gates
+I = np.array([
+    [1, 0],
+    [0, 1]
+])
+
+X = np.array([
+    [0, 1],
+    [1, 0]
+])
+
+Y = np.array([
+    [0, -1j],
+    [1j, 0]
+])
+
+Z = np.array([
+    [1, 0],
+    [0, -1]
+])
+
+H = (1 / np.sqrt(2)) * np.array([
+    [1, 1],
+    [1, -1]
+])
+
+# Define basis states
+zero = np.array([1, 0])
+one = np.array([0, 1])
+
+# Apply gates to |0>
+print("X|0> =", X @ zero)
+print("Y|0> =", Y @ zero)
+print("Z|0> =", Z @ zero)
+print("H|0> =", H @ zero)
+
+# Hadamard superposition
+state = H @ zero
+
+print("\nQuantum state:", state)
+
+# Calculate probabilities
+probability_0 = abs(state[0])**2
+probability_1 = abs(state[1])**2
+
+print("Probability of |0> =", probability_0)
+print("Probability of |1> =", probability_1)
+
+# Verify gate properties
+print("\nGate verification:")
+
+print("X² = I:", np.allclose(X @ X, I))
+print("Y² = I:", np.allclose(Y @ Y, I))
+print("Z² = I:", np.allclose(Z @ Z, I))
+print("H² = I:", np.allclose(H @ H, I))
+
+# Simulate 1000 measurements
+state = H @ zero
+
+results = np.random.choice(
+    [0, 1],
+    size=1000,
+    p=[abs(state[0])**2, abs(state[1])**2]
+)
+
+print("\nNumber of 0 results:", np.sum(results == 0))
+print("Number of 1 results:", np.sum(results == 1))

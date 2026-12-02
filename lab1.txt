@@ -1,0 +1,36 @@
+%pip install qiskit
+
+from qiskit import QuantumCircuit
+from qiskit.quantum_info import Statevector
+
+# Circuit for |0> followed by Hadamard
+qc0 = QuantumCircuit(1)
+qc0.h(0)
+
+print("Circuit for |0> followed by Hadamard:")
+print(qc0)
+
+state0 = Statevector.from_instruction(qc0)
+
+print("\nFinal state:")
+print(state0)
+
+print("\nProbabilities:")
+print(state0.probabilities_dict())
+
+
+# Circuit for |1> followed by Hadamard
+qc1 = QuantumCircuit(1)
+qc1.x(0)
+qc1.h(0)
+
+print("\nCircuit for |1> followed by Hadamard:")
+print(qc1)
+
+state1 = Statevector.from_instruction(qc1)
+
+print("\nFinal state:")
+print(state1)
+
+print("\nProbabilities:")
+print(state1.probabilities_dict())

@@ -1,0 +1,148 @@
+%pip install cirq scipy matplotlib
+
+import cirq
+import numpy as np
+import matplotlib.pyplot as plt
+
+from scipy.optimize import minimize
+
+
+# Initialize a qubit
+def build_pqc():
+    qubit = cirq.GridQubit(0, 0)
+    return qubit
+
+
+qubit = build_pqc()
+
+print("Qubit initialized.")
+
+
+# Calculate expectation value
+def get_expectation(angle_val):
+
+    circuit = cirq.Circuit(
+        cirq.rx(angle_val).on(qubit)
+    )
+
+    simulator = cirq.Simulator()
+
+    result = simulator.simulate(circuit)
+
+    state_vector = result.final_state_vector
+
+    expectation = (
+        np.abs(state_vector[0])**2
+        - np.abs(state_vector[1])**2
+    )
+
+    return expectation
+
+
+# Define cost function
+def cost_function(params):
+    return get_expectation(params[0])
+
+
+# Initial angle
+initial_angle = 0.0
+
+print(
+    f"Initial cost for angle ({initial_angle:.2f}): "
+    f"{cost_function([initial_angle]):.4f}"
+)
+
+
+# Store optimization history
+loss_history = []
+angle_history = []
+
+
+# Callback function
+def callback(xk):
+
+    angle_history.append(xk[0])
+
+    loss_history.append(
+        cost_function(xk)
+    )
+
+
+# Initial guess
+initial_guess = [
+    np.random.uniform(0, 2 * np.pi)
+]
+
+angle_history.append(initial_guess[0])
+
+loss_history.append(
+    cost_function(initial_guess)
+)
+
+
+# Optimize using COBYLA
+res = minimize(
+    cost_function,
+    initial_guess,
+    method="COBYLA",
+    callback=callback,
+    options={"maxiter": 100}
+)
+
+
+# Display results
+print("\nOptimization complete.")
+
+print(
+    "Final optimized angle:",
+    f"{res.x[0]:.4f} radians"
+)
+
+print(
+    "Final minimum cost:",
+    f"{res.fun:.4f}"
+)
+
+
+# Plot optimization history
+fig, axes = plt.subplots(1, 2, figsize=(12, 4))
+
+axes[0].plot(
+    loss_history,
+    label="Cost function"
+)
+
+axes[0].set_title("Cost Function History")
+axes[0].set_xlabel("Optimization Step")
+axes[0].set_ylabel("Cost")
+axes[0].legend()
+axes[0].grid(True)
+
+
+axes[1].plot(
+    angle_history,
+    label="Optimized Angle"
+)
+
+axes[1].set_title("Optimized Angle History")
+axes[1].set_xlabel("Optimization Step")
+axes[1].set_ylabel("Angle (radians)")
+axes[1].legend()
+axes[1].grid(True)
+
+plt.tight_layout()
+plt.show()
+
+
+# Compare with expected optimal angle
+optimal_angle_expected = np.pi
+
+print(
+    "\nExpected optimal angle:",
+    f"{optimal_angle_expected:.4f} radians"
+)
+
+print(
+    "Difference:",
+    f"{abs(res.x[0] - optimal_angle_expected):.4f} radians"
+)

@@ -1,0 +1,257 @@
+%pip install qiskit qiskit-machine-learning scikit-learn matplotlib pandas
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+from sklearn.datasets import make_classification
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVC
+
+from sklearn.metrics import (
+    accuracy_score,
+    classification_report,
+    confusion_matrix
+)
+
+from qiskit.circuit.library import ZZFeatureMap
+from qiskit_machine_learning.kernels import FidelityQuantumKernel
+
+
+print("Libraries imported successfully!")
+
+
+# Generate synthetic dataset
+X, y = make_classification(
+    n_samples=200,
+    n_features=2,
+    n_classes=2,
+    n_informative=2,
+    n_redundant=0,
+    random_state=42
+)
+
+print("Feature shape:", X.shape)
+print("Target shape:", y.shape)
+print("Classes:", np.unique(y))
+
+
+# Visualize dataset
+plt.figure(figsize=(7, 5))
+
+plt.scatter(
+    X[y == 0, 0],
+    X[y == 0, 1],
+    color="blue",
+    label="Class 0"
+)
+
+plt.scatter(
+    X[y == 1, 0],
+    X[y == 1, 1],
+    color="red",
+    label="Class 1"
+)
+
+plt.xlabel("Feature 1")
+plt.ylabel("Feature 2")
+plt.title("Dataset Visualization")
+plt.legend()
+plt.show()
+
+
+# Split dataset
+X_train, X_test, y_train, y_test = train_test_split(
+    X,
+    y,
+    test_size=0.20,
+    random_state=42,
+    stratify=y
+)
+
+print("Training samples:", X_train.shape[0])
+print("Testing samples:", X_test.shape[0])
+
+
+# Feature scaling
+scaler = StandardScaler()
+
+X_train = scaler.fit_transform(X_train)
+X_test = scaler.transform(X_test)
+
+print("Training data after scaling:")
+print(X_train[:5])
+
+
+# Create quantum feature map
+num_features = X_train.shape[1]
+
+feature_map = ZZFeatureMap(
+    feature_dimension=num_features,
+    reps=2,
+    entanglement="linear"
+)
+
+print(feature_map.draw(output="text"))
+
+
+# Create quantum kernel
+quantum_kernel = FidelityQuantumKernel(
+    feature_map=feature_map
+)
+
+print("Quantum kernel created successfully!")
+
+
+# Calculate training kernel matrix
+K_train = quantum_kernel.evaluate(
+    x_vec=X_train
+)
+
+print("Training kernel matrix shape:", K_train.shape)
+
+
+# Calculate testing kernel matrix
+K_test = quantum_kernel.evaluate(
+    x_vec=X_test,
+    y_vec=X_train
+)
+
+print("Testing kernel matrix shape:", K_test.shape)
+
+
+# Visualize kernel matrix
+plt.figure(figsize=(7, 6))
+
+plt.imshow(
+    K_train,
+    cmap="viridis",
+    interpolation="nearest"
+)
+
+plt.colorbar(label="Kernel Value")
+
+plt.xlabel("Training Samples")
+plt.ylabel("Training Samples")
+plt.title("Training Kernel Matrix")
+
+plt.show()
+
+
+# Train quantum kernel SVM classifier
+qsvm = SVC(
+    kernel="precomputed",
+    C=1.0
+)
+
+qsvm.fit(
+    K_train,
+    y_train
+)
+
+print("Quantum Kernel SVM trained successfully!")
+
+
+# Predict test samples
+y_pred = qsvm.predict(K_test)
+
+print("\nPredictions:")
+print(y_pred)
+
+
+# Calculate accuracy
+accuracy = accuracy_score(
+    y_test,
+    y_pred
+)
+
+print(
+    f"Quantum Kernel Classifier Accuracy: {accuracy * 100:.2f}%"
+)
+
+
+# Classification report
+print("\nClassification Report:")
+
+print(
+    classification_report(
+        y_test,
+        y_pred
+    )
+)
+
+
+# Confusion matrix
+cm = confusion_matrix(
+    y_test,
+    y_pred
+)
+
+print("Confusion Matrix:")
+print(cm)
+
+
+# Visualize confusion matrix
+plt.figure(figsize=(6, 5))
+
+plt.imshow(
+    cm,
+    cmap="Blues"
+)
+
+plt.colorbar()
+
+plt.xlabel("Predicted Label")
+plt.ylabel("Actual Label")
+plt.title("Confusion Matrix")
+
+plt.xticks([0, 1])
+plt.yticks([0, 1])
+
+for i in range(2):
+    for j in range(2):
+        plt.text(
+            j,
+            i,
+            cm[i, j],
+            ha="center",
+            va="center",
+            color="black"
+        )
+
+plt.show()
+
+
+# Display actual and predicted labels
+results = pd.DataFrame({
+    "Actual": y_test,
+    "Predicted": y_pred
+})
+
+print(results.head(20))
+
+
+# Visualize predicted classes
+plt.figure(figsize=(7, 5))
+
+plt.scatter(
+    X_test[y_pred == 0, 0],
+    X_test[y_pred == 0, 1],
+    color="blue",
+    label="Predicted Class 0"
+)
+
+plt.scatter(
+    X_test[y_pred == 1, 0],
+    X_test[y_pred == 1, 1],
+    color="red",
+    label="Predicted Class 1"
+)
+
+plt.xlabel("Feature 1")
+plt.ylabel("Feature 2")
+plt.title("Quantum Kernel Classifier Predictions")
+plt.legend()
+
+plt.show()
